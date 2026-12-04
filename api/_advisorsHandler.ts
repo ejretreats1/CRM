@@ -1,5 +1,10 @@
 // Property Advisor Partner Program API.
 //
+// Not its own Vercel function (the Hobby plan caps deployments at 12): the
+// /api/advisors rewrite in vercel.json sends requests to /api/documents?svc=advisors,
+// whose handler calls advisorsHandler() first thing. The URLs below are what the
+// browser uses.
+//
 //   GET  /api/advisors?flow=onboard&token=…            invite page data (public, invite token)
 //   POST /api/advisors { flow:'onboard', action:'sign', token, … }   sign the agreement → portal link
 //   GET  /api/advisors?flow=portal&advisor=slug:id:token             everything the portal renders
@@ -28,8 +33,6 @@ import {
   AGREEMENT_VERSION, AGREEMENT_PREAMBLE, AGREEMENT_SECTIONS, INITIAL_ITEMS, DEFAULT_COMMISSION_RATE,
   fillAgreementText, type AgreementFill,
 } from './_advisorAgreement.js';
-
-export const config = { maxDuration: 60 };
 
 const FROM = 'E&J Retreats <signatures@ejretreats.com>';
 const SETTINGS_KEY = 'advisor_program_settings';
@@ -759,7 +762,7 @@ async function adminSettings(body: Row, res: VercelResponse) {
 
 // ── Router ───────────────────────────────────────────────────────────────────
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export async function advisorsHandler(req: VercelRequest, res: VercelResponse) {
   try {
     const flow = String(req.query.flow ?? req.body?.flow ?? '');
     if (req.method === 'GET') {

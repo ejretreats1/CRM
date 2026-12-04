@@ -1,4 +1,4 @@
-// Tests for api/_advisors.ts (advisor commission math).
+// Tests for api/_advisors.ts (advisor commission math; the HTTP handler is api/_advisorsHandler.ts).
 // Run: node --experimental-strip-types scripts/advisors.test.mts
 import { execSync } from 'node:child_process';
 import { unlinkSync } from 'node:fs';
