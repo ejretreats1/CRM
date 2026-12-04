@@ -44,6 +44,8 @@ export async function fetchOwners(): Promise<Owner[]> {
     vendors: (o.vendors as Vendor[] | null) ?? [],
     portalToken: o.portal_token ?? undefined,
     archived: o.archived ?? false,
+    advisorId: o.advisor_id ?? null,
+    advisorAttributedAt: o.advisor_attributed_at ?? null,
     properties: (propRows ?? [])
       .filter(p => p.owner_id === o.id)
       .map(rowToProperty),
@@ -62,6 +64,8 @@ export async function upsertOwner(owner: Owner): Promise<void> {
     created_at: owner.createdAt,
     archived: owner.archived ?? false,
     ...(owner.portalToken !== undefined ? { portal_token: owner.portalToken } : {}),
+    // Advisor columns exist only after supabase-advisor-program-migration.sql; write them only when set.
+    ...(owner.advisorId !== undefined ? { advisor_id: owner.advisorId, advisor_attributed_at: owner.advisorAttributedAt ?? null } : {}),
   });
   if (error) throw error;
 }
@@ -222,6 +226,8 @@ function rowToLead(r: any): Lead {
     scheduledCallAt: r.scheduled_call_at ?? undefined,
     scheduledCallLink: r.scheduled_call_link ?? undefined,
     calledAt: r.called_at ?? undefined,
+    advisorId: r.advisor_id ?? null,
+    onboardingRequestedAt: r.onboarding_requested_at ?? null,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -243,6 +249,7 @@ function leadToRow(l: Lead) {
     scheduled_call_at: l.scheduledCallAt ?? null,
     scheduled_call_link: l.scheduledCallLink ?? null,
     called_at: l.calledAt ?? null,
+    ...(l.advisorId !== undefined ? { advisor_id: l.advisorId } : {}),
     created_at: l.createdAt,
     updated_at: l.updatedAt,
   };

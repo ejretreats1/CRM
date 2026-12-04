@@ -20,6 +20,7 @@ const SOURCE_LABELS: Record<string, string> = {
   social:        'Social Media',
   cold_outreach:    'Cold Outreach',
   facebook_outreach: 'Facebook Outreach',
+  advisor: 'Property Advisor',
   airbnb_outreach:   'Airbnb Outreach',
   event:            'Event',
   other:         'Other',

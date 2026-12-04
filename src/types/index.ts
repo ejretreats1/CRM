@@ -14,7 +14,7 @@ export type LeadStage = 'new' | 'contacted' | 'cold' | 'won';
 export type OutreachType = 'call' | 'email' | 'text' | 'meeting' | 'other';
 export type OutreachOutcome = 'positive' | 'neutral' | 'negative' | 'no_response';
 export type PropertyStatus = 'active' | 'inactive' | 'onboarding';
-export type LeadSource = 'referral' | 'website' | 'social' | 'cold_outreach' | 'facebook_outreach' | 'meta_ads' | 'airbnb_outreach' | 'event' | 'other';
+export type LeadSource = 'referral' | 'website' | 'social' | 'cold_outreach' | 'facebook_outreach' | 'meta_ads' | 'airbnb_outreach' | 'event' | 'advisor' | 'other';
 
 export interface Lead {
   id: string;
@@ -32,6 +32,9 @@ export interface Lead {
   scheduledCallAt?: string;
   scheduledCallLink?: string;
   calledAt?: string;
+  /** Property Advisor who registered this lead (advisor partner program). null clears it. */
+  advisorId?: string | null;
+  onboardingRequestedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -111,6 +114,9 @@ export interface Owner {
   vendors?: Vendor[];
   portalToken?: string;
   archived?: boolean;
+  /** Property Advisor this client is attributed to (earns commission on all their properties). */
+  advisorId?: string | null;
+  advisorAttributedAt?: string | null;
 }
 
 export interface OutreachEntry {
@@ -127,7 +133,7 @@ export interface OutreachEntry {
   followUpDate?: string;
 }
 
-export type View = 'dashboard' | 'pipeline' | 'owners' | 'owner-detail' | 'outreach' | 'settings' | 'va-hub' | 'drive' | 'revenue-reports' | 'listing-optimizer' | 'newsletter' | 'guest-marketing' | 'quarterly-reports' | 'properties' | 'property-portal' | 'calendar-intel' | 'email-tracking' | 'deal-scanner' | 'campaigns' | 'sms-outreach' | 'esign' | 'content-studio' | 'cleaning-dashboard' | 'cleaning-schedule' | 'cleaning-jobs' | 'cleaning-properties' | 'cleaning-cleaners' | 'cleaning-payments' | 'cleaning-leads' | 'cleaning-sops' | 'cleaning-email' | 'cleaning-scraper' | 'cleaning-marketing';
+export type View = 'dashboard' | 'pipeline' | 'owners' | 'owner-detail' | 'outreach' | 'settings' | 'advisors' | 'va-hub' | 'drive' | 'revenue-reports' | 'listing-optimizer' | 'newsletter' | 'guest-marketing' | 'quarterly-reports' | 'properties' | 'property-portal' | 'calendar-intel' | 'email-tracking' | 'deal-scanner' | 'campaigns' | 'sms-outreach' | 'esign' | 'content-studio' | 'cleaning-dashboard' | 'cleaning-schedule' | 'cleaning-jobs' | 'cleaning-properties' | 'cleaning-cleaners' | 'cleaning-payments' | 'cleaning-leads' | 'cleaning-sops' | 'cleaning-email' | 'cleaning-scraper' | 'cleaning-marketing';
 
 export type DealStage = 'new' | 'analyzing' | 'sent_to_client' | 'client_interested' | 'offer_submitted' | 'under_contract' | 'closed' | 'passed';
 export type StrRegStatus = 'allowed' | 'permit_required' | 'restricted' | 'prohibited' | 'unknown';

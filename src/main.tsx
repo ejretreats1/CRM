@@ -16,6 +16,8 @@ const CleaningPropertyEnrollPage   = lazy(() => import('./components/CleaningPro
 const CleanerOnboardingPage        = lazy(() => import('./components/CleanerOnboardingPage.tsx'));
 const CleanerSetupPage             = lazy(() => import('./components/CleanerSetupPage.tsx'));
 const CleanerConnectPage           = lazy(() => import('./components/CleanerConnectPage.tsx'));
+const AdvisorOnboardingPage        = lazy(() => import('./components/AdvisorOnboardingPage.tsx'));
+const AdvisorPortalPage            = lazy(() => import('./components/AdvisorPortalPage.tsx'));
 
 const path = window.location.pathname;
 const q = new URLSearchParams(window.location.search);
@@ -36,6 +38,8 @@ function pick(): { node: ReactNode; dark: boolean; title?: string } {
   if (p('cleaner-onboard'))      return { node: <CleanerOnboardingPage token={p('cleaner-onboard')!} />, dark: false, title: 'Contractor Agreement · E&J Retreats' };
   if (p('cleaner-setup'))        return { node: <CleanerSetupPage combined={p('cleaner-setup')!} />, dark: true };
   if (p('cleaner-connected'))    return { node: <CleanerConnectPage combined={p('cleaner-connected')!} />, dark: true };
+  if (p('advisor-onboard'))      return { node: <AdvisorOnboardingPage token={p('advisor-onboard')!} />, dark: false, title: 'Advisor Agreement · E&J Retreats' };
+  if (p('advisor'))              return { node: <AdvisorPortalPage combined={p('advisor')!} />, dark: false, title: 'Advisor Portal · E&J Retreats' };
   return { node: <CrmApp />, dark: true };
 }
 
