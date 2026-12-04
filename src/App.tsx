@@ -34,6 +34,7 @@ import CleaningPropertyEnrollPage from './components/CleaningPropertyEnrollPage'
 import CleanerOnboardingPage from './components/CleanerOnboardingPage';
 import CleanerSetupPage from './components/CleanerSetupPage';
 import CleanerConnectPage from './components/CleanerConnectPage';
+import Advisors from './components/Advisors';
 import ModeSelector from './components/ModeSelector';
 import LeadModal from './components/modals/LeadModal';
 import LeadDetailModal from './components/modals/LeadDetailModal';
@@ -310,6 +311,8 @@ export default function App() {
       notes: lead.notes ?? '',
       properties: [],
       createdAt: new Date().toISOString(),
+      // A won advisor lead becomes that advisor's client (commission attribution, Agreement §7).
+      ...(lead.advisorId ? { advisorId: lead.advisorId, advisorAttributedAt: new Date().toISOString() } : {}),
     };
     await upsertOwner(newOwner);
     setOwners(prev => [newOwner, ...prev]);
@@ -346,6 +349,13 @@ export default function App() {
     if (!confirm('Permanently delete this client? This cannot be undone.')) return;
     await deleteOwner(id);
     setOwners(prev => prev.filter(o => o.id !== id));
+  };
+  const assignOwnerAdvisorHandler = async (ownerId: string, advisorId: string | null) => {
+    const r = await fetch('/api/advisors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ flow: 'admin', action: 'assign-client', ownerId, advisorId }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error ?? 'Could not update the client');
+    const at = advisorId ? new Date().toISOString() : null;
+    setOwners(prev => prev.map(o => o.id === ownerId ? { ...o, advisorId, advisorAttributedAt: at } : o));
   };
   const archiveOwnerHandler = async (id: string, archived: boolean) => {
     // Optimistic update so UI responds immediately
@@ -690,6 +700,10 @@ export default function App() {
           onUpdateOwner={updateOwnerHandler}
           onNavigateToProperty={(ownerId, propertyId) => navigate('property-portal', `${ownerId}::${propertyId}`)}
         />
+      )}
+
+      {view === 'advisors' && (
+        <Advisors owners={owners} onAssignOwner={assignOwnerAdvisorHandler} />
       )}
 
       {view === 'outreach' && (

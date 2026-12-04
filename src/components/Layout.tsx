@@ -30,6 +30,7 @@ import {
   BookOpen,
   MessageSquare,
   Megaphone,
+  Handshake,
 } from 'lucide-react';
 import type { View } from '../types';
 
@@ -48,6 +49,7 @@ const PROPERTY_NAV_ITEMS = [
   { id: 'pipeline' as View,         label: 'Pipeline',             icon: Columns3 },
   { id: 'owners' as View,           label: 'Clients',              icon: Users },
   { id: 'properties' as View,       label: 'Properties',           icon: Home },
+  { id: 'advisors' as View,         label: 'Property Advisors',    icon: Handshake },
   { id: 'va-hub' as View,           label: 'VA Hub',               icon: FolderKanban },
   { id: 'drive' as View,            label: 'Google Drive',         icon: HardDrive },
   { id: 'calendar-intel' as View,   label: 'Revenue Intelligence', icon: Brain },

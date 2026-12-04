@@ -1,0 +1,635 @@
+// Independent Vacation Rental Property Advisor Agreement — the text the advisor
+// signs in the portal, and the program overview shown on the Resources tab.
+// Pure data: imported by both the API (PDF/email) and the React portal.
+//
+// Bump AGREEMENT_VERSION whenever the wording changes; signed records store
+// the version they were signed under.
+
+export const AGREEMENT_VERSION = '2026-12-04';
+export const DEFAULT_COMMISSION_RATE = 5;
+
+export interface AgreementSection {
+  id: string;
+  title: string;
+  /** Paragraphs; a paragraph that starts with "- " renders as a bullet, "a. " style letters are kept inline. */
+  body: string[];
+}
+
+export interface InitialItem { id: string; label: string }
+
+/** Placeholders: {{companyLegalName}}, {{advisorName}}, {{advisorAddress}}, {{advisorEmail}}, {{advisorPhone}}, {{effectiveDate}}, {{rate}} */
+export const AGREEMENT_PREAMBLE: string[] = [
+  'This Independent Vacation Rental Property Advisor Agreement ("Agreement") is entered into as of {{effectiveDate}} ("Effective Date"), by and between:',
+  'Company: {{companyLegalName}}, doing business as E&J Retreats, hereinafter referred to as the "Company."',
+  'Advisor: {{advisorName}}, hereinafter referred to as the "Advisor."',
+  'Advisor Address: {{advisorAddress}}',
+  'Email: {{advisorEmail}}',
+  'Telephone: {{advisorPhone}}',
+  'The Company and Advisor may collectively be referred to as the "Parties."',
+];
+
+export const AGREEMENT_SECTIONS: AgreementSection[] = [
+  {
+    id: 's1', title: '1. Purpose and Exclusive Scope of Agreement', body: [
+      '1.1 Vacation Rental Management Services',
+      'The Company engages the Advisor as an independent contractor exclusively for business development, client acquisition and ongoing property owner relationship management associated with the Company\'s short-term vacation rental and hospitality management services.',
+      'For purposes of this Agreement, vacation rental management services include the management of furnished properties marketed and operated for temporary guest accommodations through established vacation rental booking platforms, online travel agencies and Company-approved direct booking channels.',
+      'Such booking channels include, but are not limited to, Airbnb, Vrbo, Booking.com, Expedia and the Company\'s direct booking channels.',
+      'Eligible vacation rental reservations may include nightly, weekly, monthly and extended-stay accommodations. The duration of an individual reservation shall not, by itself, disqualify the reservation from the scope of this Agreement or the Advisor\'s commission eligibility.',
+      'All services and reservations must comply with applicable laws, licensing requirements and local regulations.',
+      '1.2 Exclusion of Traditional Real Estate Services',
+      'This Agreement applies exclusively to the Company\'s vacation rental and hospitality management operations and does not authorize or compensate the Advisor for activities associated with:',
+      '- a. Traditional residential leasing and tenant placement.',
+      '- b. Residential property management conducted under separate traditional leasing arrangements.',
+      '- c. Commercial property leasing or management.',
+      '- d. Real estate sales, purchases or brokerage transactions.',
+      '- e. Negotiation or execution of traditional residential lease agreements.',
+      '- f. Activities requiring a real estate license or other professional authorization that the Advisor does not lawfully possess.',
+      'Extended-stay guest reservations made through authorized vacation rental booking channels shall not be excluded solely because the reservation equals or exceeds thirty (30) consecutive days, provided the reservation remains within the Company\'s lawful vacation rental and hospitality management operations.',
+      '1.3 Separation of Company Services',
+      'The Company may independently offer traditional residential property management or other real estate-related services. Such services are expressly excluded from the Advisor\'s engagement, responsibilities and compensation under this Agreement.',
+      'The Advisor shall not market, solicit, negotiate or perform excluded services on behalf of the Company.',
+      '1.4 Controlling Scope',
+      'The vacation rental and hospitality management limitations established in this section shall apply throughout this Agreement and shall control in the event of any conflicting interpretation of the Advisor\'s responsibilities, authorized activities or compensation eligibility.',
+    ],
+  },
+  {
+    id: 's2', title: '2. Independent Contractor Relationship', body: [
+      'The Advisor is engaged as an independent contractor and not as an employee, legal partner, franchisee, shareholder or joint venture partner of the Company.',
+      'The Advisor:',
+      '- a. May establish their own working hours and schedule.',
+      '- b. May perform services on a part-time or full-time basis.',
+      '- c. Is not required to work a minimum number of hours but must fulfill ongoing client relationship responsibilities.',
+      '- d. May maintain other employment or business activities, subject to the confidentiality, conflict-of-interest and restrictive covenant provisions of this Agreement.',
+      '- e. Is responsible for their own applicable taxes, insurance and ordinary business expenses unless otherwise agreed to in writing.',
+      '- f. Is not entitled to employee benefits, guaranteed compensation, paid leave or other employment-related benefits.',
+      'The Company will issue applicable tax documentation as required by law. The Advisor agrees to provide a completed Form W-9 and any other documentation reasonably necessary to process compensation.',
+      'Independent contractor classification remains subject to applicable law and the actual nature of the working relationship.',
+    ],
+  },
+  {
+    id: 's3', title: '3. Advisor Responsibilities', body: [
+      'The Advisor shall assist the Company exclusively with acquiring vacation rental management clients and maintaining ongoing professional relationships with assigned property owners.',
+      'The Advisor shall serve as the primary relationship point of contact for assigned clients, while the Company retains responsibility for vacation rental operations.',
+      'Authorized responsibilities include:',
+      '- a. Identifying prospective vacation rental property owners interested in the Company\'s services.',
+      '- b. Following up with leads provided by the Company.',
+      '- c. Generating independent leads through networking, referrals and professional relationships.',
+      '- d. Introducing prospective clients to the Company\'s vacation rental management services using approved marketing materials.',
+      '- e. Facilitating introductions between prospective clients and the Company\'s management team.',
+      '- f. Assisting with the collection of property information necessary for onboarding.',
+      '- g. Conducting occasional property walkthroughs when authorized.',
+      '- h. Maintaining regular and professional communication with assigned clients.',
+      '- i. Responding to client inquiries within a reasonable timeframe and referring operational matters to the appropriate Company representative.',
+      '- j. Communicating client concerns, requests and feedback to the Company.',
+      '- k. Assisting with client satisfaction and retention.',
+      '- l. Identifying opportunities to expand existing clients\' vacation rental portfolios.',
+      '- m. Maintaining accurate records of communications, leads and client acquisition activities within the Company\'s designated systems.',
+      '- n. Reviewing Company-provided property performance information as reasonably necessary to support client relationships.',
+      '- o. Representing the Company professionally and protecting its reputation and goodwill.',
+      'The Advisor\'s responsibilities are limited to lawful vacation rental business development and property owner relationship support.',
+    ],
+  },
+  {
+    id: 's4', title: '4. Company Responsibilities', body: [
+      'The Company shall retain responsibility and decision-making authority over vacation rental operations, including:',
+      '- Property listing creation and optimization.',
+      '- Marketing and advertising.',
+      '- Pricing and revenue management.',
+      '- Reservation and calendar management.',
+      '- Guest communication and support.',
+      '- Cleaning and turnover coordination.',
+      '- Maintenance and vendor coordination.',
+      '- Guest complaints and emergency response.',
+      '- Financial reporting and owner statements.',
+      '- Client invoicing and payment collection.',
+      '- Management agreement preparation and execution.',
+      '- Property onboarding and administrative functions.',
+      '- Property performance monitoring.',
+      'The Company may provide the Advisor with prospective client leads, training, marketing materials, communication resources, property performance information and access to designated business systems.',
+      'The Company does not guarantee a minimum number of leads, client acquisitions or earnings.',
+    ],
+  },
+  {
+    id: 's5', title: '5. Limitations of Authority', body: [
+      'The Advisor shall not:',
+      '- a. Execute contracts or legally binding agreements on behalf of the Company without express written authorization.',
+      '- b. Independently modify management fees, commission rates, service terms or contractual obligations.',
+      '- c. Negotiate or execute traditional residential leases or engage in unauthorized real estate brokerage activities.',
+      '- d. Collect, receive, hold or distribute guest payments, owner funds, security deposits, management fees or other client monies.',
+      '- e. Authorize maintenance, repairs, purchases or vendor expenses without prior written approval.',
+      '- f. Independently direct or engage vendors on behalf of the Company.',
+      '- g. Guarantee occupancy, rental revenue, investment returns or property performance.',
+      '- h. Make unauthorized representations concerning the Company\'s services.',
+      '- i. Perform any activity requiring a professional license that the Advisor does not lawfully possess.',
+      '- j. Solicit or procure tenants for traditional residential leasing arrangements.',
+      '- k. Represent themselves as a licensed real estate broker, sales associate or leasing agent on behalf of the Company.',
+      '- l. Market or provide services outside the exclusive vacation rental and hospitality management scope of this Agreement.',
+      'All vacation rental management agreements must be approved and executed by an authorized Company representative.',
+    ],
+  },
+  {
+    id: 's6', title: '6. Compensation and Commission Structure', body: [
+      '6.1 Commission Rate',
+      'The Advisor shall receive a commission equal to {{rate}} percent ({{rate}}%) of the Gross Accommodation Revenue generated by qualifying vacation rental properties acquired through the Advisor\'s efforts and placed under management with the Company, provided the Advisor remains actively engaged with the Company and satisfies the applicable eligibility requirements of this Agreement.',
+      'The commission is calculated on Gross Accommodation Revenue and not on the Company\'s management fee, monthly invoice amount or net profit.',
+      'Commission payments compensate the Advisor for vacation rental client acquisition, ongoing client relationship management and continued participation in the Advisor Partner Program.',
+      '6.2 Definition of Gross Accommodation Revenue',
+      'For purposes of this Agreement, "Gross Accommodation Revenue" means the gross accommodation total generated by eligible completed vacation rental reservations before the deduction of taxes, booking platform fees, payment processing fees, Company management fees or other applicable fees.',
+      'Gross Accommodation Revenue includes accommodation charges associated with nightly, weekly, monthly and extended-stay guest reservations, regardless of reservation duration, provided such reservations qualify under the Company\'s vacation rental management program and applicable law.',
+      'Gross Accommodation Revenue excludes separately stated amounts attributable to:',
+      '- Cleaning fees.',
+      '- Lodging, occupancy, sales and other taxes.',
+      '- Security deposits.',
+      '- Damage reimbursements.',
+      '- Insurance proceeds.',
+      '- Separately charged guest service fees.',
+      '- Maintenance reimbursements.',
+      '- Other non-accommodation charges.',
+      'No deduction shall be made from the gross accommodation total for the Company\'s operating expenses, vendor expenses, platform commissions or management fees.',
+      '6.3 Eligible Vacation Rental Reservations',
+      'Eligible reservations include:',
+      '- a. Reservations made through Airbnb.',
+      '- b. Reservations made through Vrbo.',
+      '- c. Reservations made through Booking.com.',
+      '- d. Reservations made through Expedia or other Company-approved online travel agencies.',
+      '- e. Reservations made through the Company\'s direct booking channels.',
+      '- f. Reservations made through other Company-approved vacation rental distribution channels.',
+      '- g. Extensions of existing eligible guest reservations.',
+      '- h. Monthly and extended-stay guest reservations conducted within the Company\'s lawful vacation rental and hospitality management operations.',
+      'There shall be no maximum reservation duration imposed solely for purposes of commission eligibility under this Agreement.',
+      'Reservations of thirty (30) consecutive days or longer shall remain eligible for commission when conducted as qualifying vacation rental guest accommodations rather than excluded traditional residential leasing arrangements.',
+      'Revenue generated through traditional residential leases, commercial leases, real estate brokerage transactions or other excluded services shall not qualify for commission.',
+      'The booking platform alone shall not determine whether an arrangement is legally classified as transient lodging or residential tenancy.',
+      '6.4 Completed Reservations',
+      'Commissions shall be calculated exclusively on completed, eligible vacation rental reservations.',
+      'A reservation is considered completed when the guest\'s stay has concluded and the applicable accommodation revenue has been received by the Company or property owner, as applicable.',
+      'Upcoming, pending, canceled and fully refunded reservations shall not qualify for commission payments.',
+      'Partial accommodation refunds and chargebacks shall reduce commissionable revenue by the amount of accommodation revenue actually refunded or reversed.',
+      'Any commission previously paid on subsequently refunded or reversed accommodation revenue may be reconciled against future commission payments, with an itemized explanation provided to the Advisor.',
+      '6.5 Monthly Commission Calculation and Payment',
+      'Commissions shall be calculated monthly based exclusively on eligible completed vacation rental reservations for the applicable billing period.',
+      'Commission payments shall become due and payable within ten (10) calendar days following the Company\'s receipt of full payment of the corresponding client\'s monthly management invoice.',
+      'The following conditions shall apply:',
+      '- a. The Company shall not be obligated to advance commission payments before receiving payment from the applicable client.',
+      '- b. If a client\'s monthly management invoice remains unpaid, overdue or partially paid, the corresponding Advisor commission shall remain pending until the invoice has been paid in full.',
+      '- c. Delayed client payments shall not result in forfeiture of otherwise properly earned commissions. Such commissions shall become payable within ten (10) calendar days following receipt of full payment.',
+      '- d. Commission payments shall be processed independently for each qualifying client. An outstanding invoice from one client shall not delay commission payments associated with other clients whose invoices have been paid in full.',
+      '- e. The Company shall provide the Advisor with a monthly commission statement identifying qualifying properties, Gross Accommodation Revenue, applicable adjustments, commissions earned, commissions paid and outstanding commissions pending client payment.',
+      '- f. The Advisor shall not independently collect outstanding management fees or accept payments on behalf of the Company.',
+      '- g. Upon termination of the Advisor\'s engagement, commissions properly earned before the effective date of termination shall remain subject to the same payment conditions established in this section. No new commissions shall accrue following termination.',
+      '- h. The Company shall not intentionally delay invoicing, waive amounts owed or manipulate payment records for the purpose of avoiding legitimate commission obligations.',
+      'The Advisor acknowledges that commission payments are contingent upon the Company\'s receipt of full payment of the corresponding client\'s monthly management invoice and that payment dates may vary between clients.',
+      'Any discrepancies should be reported to the Company in writing within thirty (30) days of receipt of the applicable commission statement. This reporting period does not waive any rights that cannot lawfully be waived.',
+      '6.6 Continuing Commission Eligibility',
+      'The Advisor shall remain eligible to receive recurring commissions on qualifying clients only while all of the following conditions are satisfied:',
+      '- a. This Agreement remains active and has not been terminated.',
+      '- b. The Advisor remains actively engaged in the Company\'s Advisor Partner Program.',
+      '- c. The Advisor continues to fulfill their assigned client relationship responsibilities.',
+      '- d. The qualifying client maintains an active and continuous vacation rental management relationship with the Company.',
+      '- e. The applicable property generates eligible accommodation revenue from completed vacation rental reservations.',
+      'There shall be no predetermined expiration date or maximum earnings limit while these eligibility requirements continue to be satisfied.',
+      'Recurring commissions do not constitute permanent, vested or lifetime rights to future revenue.',
+      '6.7 Termination of Future Commission Eligibility',
+      'Upon resignation, termination, expiration or other cessation of the Advisor\'s engagement with the Company, the Advisor\'s eligibility to earn future commissions shall immediately cease.',
+      'This provision applies regardless of whether the termination is voluntary or involuntary and regardless of the reason for termination, subject to applicable law.',
+      'The Advisor shall not be entitled to commissions on reservations completed after the effective date of termination, even if:',
+      '- a. The reservation was booked before termination.',
+      '- b. The Advisor originally acquired the client.',
+      '- c. The client continues receiving management services from the Company.',
+      '- d. The applicable property remains under Company management.',
+      '- e. The client subsequently adds additional properties to the Company\'s management portfolio.',
+      'Commissions properly earned before the effective date of termination shall remain payable in accordance with Section 6.5, including commissions pending receipt of the corresponding client\'s monthly management invoice payment.',
+      'The Company shall not retroactively terminate the Advisor\'s engagement for the purpose of avoiding payment of commissions already earned.',
+      '6.8 Additional Properties Acquired From Existing Clients',
+      'If a qualifying client originally acquired by the Advisor subsequently places additional eligible vacation rental properties under management with the Company, the Advisor shall be entitled to the same {{rate}} percent ({{rate}}%) commission on Gross Accommodation Revenue generated by those additional properties, provided the Advisor remains actively engaged with the Company and continues to satisfy the commission eligibility requirements of this Agreement.',
+      'This entitlement shall apply regardless of whether the additional properties are introduced through the Advisor or directly to the Company.',
+      'No commission entitlement shall arise for:',
+      '- a. Additional properties placed under management after the Advisor\'s engagement has ended.',
+      '- b. Additional properties operated exclusively under traditional residential or commercial leasing arrangements.',
+      '- c. Revenue generated through services outside the scope of this Agreement.',
+      '6.9 Client Departure and Subsequent Return',
+      'If a qualifying client terminates, cancels or otherwise discontinues their vacation rental management relationship with the Company, the Advisor\'s continuing commission entitlement associated with that client shall cease.',
+      'If the former client subsequently returns to the Company or enters into a new management agreement, the Advisor shall have no automatic right to receive commissions from the renewed relationship.',
+      'Any new commission eligibility must be separately established through the Company\'s client attribution procedures and confirmed in writing.',
+      'Commissions properly earned before the original client relationship ended shall remain payable in accordance with Section 6.5.',
+      'A temporary pause in bookings or property availability shall not, by itself, constitute termination of the client\'s management relationship if the underlying vacation rental management agreement remains active.',
+      '6.10 Non-Transferable and Non-Inheritable Commission Rights',
+      'The Advisor\'s eligibility to earn future commissions is personal to the Advisor and may not be assigned, sold, transferred, gifted, pledged, inherited or otherwise conveyed to another person or entity.',
+      'Upon the Advisor\'s death, future commission eligibility shall immediately cease.',
+      'No heir, beneficiary, estate, successor, family member or personal representative shall acquire any right to future commissions associated with the Advisor\'s former client portfolio.',
+      'Any commissions properly earned before the Advisor\'s death shall be handled in accordance with applicable estate and probate laws.',
+      '6.11 No Guaranteed Income',
+      'The Advisor acknowledges that compensation is commission-based and dependent upon actual property performance, completed eligible vacation rental reservations, continuing participation in the Advisor Partner Program and active client management relationships.',
+      'Payment of earned commissions is additionally contingent upon receipt of the applicable client\'s monthly management invoice payment as established in Section 6.5.',
+      'The Company makes no guarantee concerning occupancy, nightly rates, rental revenue or minimum earnings.',
+    ],
+  },
+  {
+    id: 's7', title: '7. Client Attribution and Lead Registration', body: [
+      'To establish commission eligibility, prospective clients must be registered through the Company\'s designated lead management system or otherwise documented in writing.',
+      'A qualifying client is a vacation rental management client whose acquisition is attributed to the Advisor by the Company based on documented introductions, assigned leads and material participation in securing the management relationship.',
+      'The Company shall maintain records identifying qualifying clients and their assigned Advisor for commission purposes.',
+      'The Advisor shall not receive commissions for existing Company clients or prospects previously assigned to another Advisor unless otherwise agreed to in writing.',
+      'In the event of competing claims concerning client attribution, the Company shall review the available documentation and make a reasonable, good-faith determination.',
+      'The Company shall not reassign clients solely for the purpose of avoiding legitimate commission obligations.',
+    ],
+  },
+  {
+    id: 's8', title: '8. Ownership of Leads and Client Relationships', body: [
+      'All Company-provided leads, client records, management agreements, databases, business communications and related information shall remain the exclusive property of the Company.',
+      'All management relationships established under this Agreement are relationships between the client and the Company.',
+      'The Advisor\'s commission eligibility does not create ownership rights in the Company\'s clients, properties, contracts, listings or business assets.',
+      'The Advisor shall not sell, transfer, distribute, redirect or otherwise use Company-provided leads for purposes unrelated to authorized Company business.',
+      'The Company reserves the right to reassign client relationship responsibilities when reasonably necessary due to Advisor departure, unavailability, failure to fulfill responsibilities, client requests or legitimate operational requirements.',
+      'If a client is reassigned because the Advisor is no longer fulfilling their assigned responsibilities, future commission eligibility for that client may cease upon written notice.',
+      'Except in circumstances involving serious misconduct, unlawful activity or immediate risk to the Company or client, the Advisor shall receive written notice of material performance deficiencies and a reasonable opportunity to address them before commission eligibility is discontinued through reassignment.',
+      'Reassignment shall not extinguish commissions properly earned before the effective date of reassignment.',
+    ],
+  },
+  {
+    id: 's9', title: '9. Confidentiality and Non-Disclosure Agreement', body: [
+      '9.1 Confidential Information',
+      'The Advisor acknowledges that participation in the Company\'s Advisor Partner Program may provide access to confidential, proprietary and commercially valuable information.',
+      'Confidential Information includes, without limitation:',
+      '- a. Client identities, contact information and property information.',
+      '- b. Prospective client databases and purchased lead lists.',
+      '- c. Client acquisition strategies and marketing methods.',
+      '- d. Nonpublic pricing structures, management fees and compensation arrangements.',
+      '- e. Financial records, revenue reports and profitability information.',
+      '- f. Vendor and contractor information.',
+      '- g. Business plans, expansion strategies and market research.',
+      '- h. Internal procedures, operating manuals and training materials.',
+      '- i. Management agreements, templates and proprietary documents.',
+      '- j. Login credentials, software configurations and technology systems.',
+      '- k. Guest information and reservation records.',
+      '- l. Any other nonpublic information reasonably understood to be confidential.',
+      '9.2 Non-Disclosure Obligations',
+      'The Advisor agrees to:',
+      '- a. Maintain the confidentiality of all Confidential Information.',
+      '- b. Use Confidential Information solely for authorized Company business.',
+      '- c. Refrain from disclosing Confidential Information to unauthorized individuals or entities.',
+      '- d. Refrain from copying, downloading, distributing or retaining Confidential Information except as necessary for authorized services.',
+      '- e. Take reasonable precautions to protect Company information against unauthorized access, disclosure or misuse.',
+      '- f. Immediately notify the Company of any suspected unauthorized disclosure, loss or security breach.',
+      '- g. Refrain from using Confidential Information for personal business activities or the benefit of a competing business.',
+      '9.3 Exceptions',
+      'Confidential Information does not include information that:',
+      '- a. Is publicly available through no breach of this Agreement.',
+      '- b. Was lawfully possessed by the Advisor before disclosure by the Company.',
+      '- c. Is lawfully obtained from an independent third party without a confidentiality obligation.',
+      '- d. Is independently developed without using the Company\'s Confidential Information.',
+      '- e. Must be disclosed pursuant to applicable law or lawful governmental or judicial requirements.',
+      'Nothing in this Agreement prohibits lawful reporting of suspected violations, protected communications with government agencies, legally protected disclosures, legally protected discussions of compensation or consultation with legal and tax professionals subject to appropriate confidentiality obligations.',
+      '9.4 Federal Trade Secret Immunity Notice',
+      'Pursuant to 18 U.S.C. § 1833(b), an individual shall not be held criminally or civilly liable under federal or state trade secret law for disclosure of a trade secret made in confidence to a federal, state or local government official, directly or indirectly, or to an attorney, solely for the purpose of reporting or investigating a suspected violation of law, or in a complaint or other document filed under seal in a lawsuit or other proceeding.',
+      'An individual who files a lawsuit for retaliation for reporting a suspected violation of law may disclose the trade secret to their attorney and use the information in the court proceeding, provided documents containing the trade secret are filed under seal and the trade secret is not otherwise disclosed except pursuant to court order.',
+      '9.5 Duration of Confidentiality',
+      'The confidentiality and non-disclosure obligations shall remain effective throughout the term of this Agreement and for five (5) years following its termination.',
+      'Information qualifying as a legally protected trade secret shall remain protected for as long as it retains its trade secret status.',
+    ],
+  },
+  {
+    id: 's10', title: '10. Non-Competition Agreement', body: [
+      '10.1 Legitimate Business Interests',
+      'The Advisor acknowledges that the Company invests substantial resources in developing client relationships, acquiring leads, creating proprietary business systems, providing training and establishing goodwill within the vacation rental management industry.',
+      'The Advisor further acknowledges that access to these resources and relationships may create a competitive advantage if improperly used for the benefit of a competing business.',
+      'The restrictions contained in this section are intended to protect the Company\'s legitimate business interests.',
+      '10.2 Restricted Activities',
+      'During the term of this Agreement and for six (6) months following its termination, the Advisor shall not, directly or indirectly, within the Restricted Territory:',
+      '- a. Establish, operate or actively participate in a competing vacation rental management business in a role substantially similar to the services performed for the Company.',
+      '- b. Provide substantially similar client acquisition or owner relationship management services to a direct vacation rental management competitor where such activities would reasonably threaten the Company\'s protected client relationships or Confidential Information.',
+      '- c. Assist a competing vacation rental management business in acquiring Company clients or exploiting Company-provided leads.',
+      '- d. Use the Company\'s proprietary resources, Confidential Information or business relationships to establish or expand a competing vacation rental management business.',
+      '10.3 Restricted Territory',
+      'The Restricted Territory shall consist of Florida counties in which the Advisor materially performed client acquisition or relationship management services on behalf of the Company during the twelve (12) months immediately preceding termination, and in which the Company maintains legitimate business interests requiring protection.',
+      'The restriction shall apply only to markets in which the Company actively provides or markets competing vacation rental management services.',
+      '10.4 Permitted Activities',
+      'Nothing in this section prohibits the Advisor from:',
+      '- a. Maintaining employment or business activities unrelated to competing vacation rental management services.',
+      '- b. Working in unrelated areas of real estate, hospitality or property services.',
+      '- c. Performing lawful traditional residential property management services, provided such activities do not violate the confidentiality or non-solicitation provisions of this Agreement.',
+      '- d. Performing services for another business in a role that does not involve the restricted activities.',
+      '- e. Holding a passive investment of less than five percent (5%) in a publicly traded company.',
+      '- f. Receiving commissions properly earned before termination.',
+      '- g. Engaging in activities protected by applicable law.',
+      '10.5 Reasonableness and Modification',
+      'The Parties intend for the restrictions in this section to be reasonable in duration, geographic scope and restricted activities, consistent with applicable Florida law.',
+      'If a court determines that any restriction is broader than reasonably necessary, the Parties request that the restriction be modified to the extent permitted by law.',
+    ],
+  },
+  {
+    id: 's11', title: '11. Non-Solicitation Agreement', body: [
+      '11.1 Client Non-Solicitation',
+      'During the term of this Agreement and for twelve (12) months following termination, the Advisor shall not directly or indirectly solicit, divert, induce or encourage a protected Company client to terminate, reduce or transfer their vacation rental management relationship with the Company for the benefit of the Advisor or a competing business.',
+      'Protected clients are clients with whom the Advisor had material business contact, responsibility or access to material Confidential Information during the twelve (12) months preceding termination.',
+      'This restriction applies to qualifying clients originally introduced by the Advisor.',
+      '11.2 Prospective Client Non-Solicitation',
+      'During the same restricted period, the Advisor shall not divert or solicit for competing vacation rental management services any specific prospective client with whom the Company maintained an active and substantial business relationship and with whom the Advisor had material involvement during the twelve (12) months preceding termination.',
+      '11.3 Personnel and Vendor Non-Solicitation',
+      'During the term of this Agreement and for twelve (12) months following termination, the Advisor shall not knowingly solicit Company employees, contractors, Advisors or vendors with whom the Advisor had material business dealings for the purpose of disrupting the Company\'s operations or transferring those relationships to a competing vacation rental management business.',
+      'General advertisements or recruiting efforts not specifically directed at protected individuals or relationships shall not constitute prohibited solicitation.',
+    ],
+  },
+  {
+    id: 's12', title: '12. Non-Circumvention', body: [
+      'The Advisor shall not use Company-provided introductions, leads, resources or Confidential Information to bypass the Company and independently secure competing vacation rental management arrangements with Company clients or protected prospective clients.',
+      'The Advisor shall not knowingly redirect business opportunities assigned to them by the Company to another vacation rental management company or competing business.',
+      'This provision applies during the term of this Agreement and for twelve (12) months following termination, subject to the client and prospective client limitations established in Section 11.',
+    ],
+  },
+  {
+    id: 's13', title: '13. Intellectual Property and Brand Usage', body: [
+      'All Company trademarks, logos, marketing materials, training resources, presentations, templates, business systems and proprietary documents shall remain the exclusive property of the Company or its applicable licensors.',
+      'The Company grants the Advisor a limited, revocable and non-transferable authorization to use approved Company branding solely for performing authorized services.',
+      'The Advisor shall not:',
+      '- a. Modify Company branding without written approval.',
+      '- b. Register domain names, social media accounts or business names incorporating Company trademarks without authorization.',
+      '- c. Create unauthorized marketing materials or advertisements representing the Company.',
+      '- d. Represent themselves as an owner, officer or authorized contract signatory of the Company.',
+      '- e. Continue using Company branding following termination.',
+      'The Advisor hereby assigns to the Company intellectual property rights in materials specifically created for the Company in connection with authorized services, to the extent permitted by law, excluding the Advisor\'s documented pre-existing intellectual property.',
+    ],
+  },
+  {
+    id: 's14', title: '14. Professional Conduct and Legal Compliance', body: [
+      'The Advisor agrees to conduct all business activities honestly, professionally and in accordance with applicable laws and regulations.',
+      'The Advisor\'s engagement is limited exclusively to authorized activities associated with lawful vacation rental and hospitality management operations.',
+      'The Advisor shall comply with applicable requirements concerning:',
+      '- Vacation rental and lodging regulations.',
+      '- Applicable licensing and professional authorization requirements.',
+      '- Telemarketing and telephone solicitation.',
+      '- Federal and state do-not-call requirements.',
+      '- Commercial email communications.',
+      '- Marketing text messages and automated communications.',
+      '- Consumer protection.',
+      '- Privacy and data security.',
+      '- Applicable nondiscrimination requirements.',
+      'The Advisor shall use only Company-authorized marketing methods and shall honor applicable opt-out requests.',
+      'The Advisor shall not engage in misleading advertising, harassment, fraudulent representations or other unlawful conduct.',
+      'If a proposed activity or compensation arrangement requires a license, registration or authorization not held by the Advisor or Company, the affected activity shall not be performed unless and until the applicable requirements have been satisfied.',
+      'Nothing in this Agreement authorizes activities requiring a real estate license solely because those activities are performed in connection with the Company\'s vacation rental business.',
+    ],
+  },
+  {
+    id: 's15', title: '15. Expenses', body: [
+      'Unless expressly approved by the Company in writing, the Advisor shall be responsible for expenses incurred in performing services, including transportation, telephone, internet and personal business expenses.',
+      'The Advisor shall not incur financial obligations on behalf of the Company without prior written authorization.',
+    ],
+  },
+  {
+    id: 's16', title: '16. Term and Termination', body: [
+      'This Agreement shall commence on the Effective Date and shall remain in effect until terminated by either Party.',
+      'Either Party may terminate this Agreement at any time by providing written notice to the other Party.',
+      'The Company may immediately suspend the Advisor\'s access to Company systems, leads and client information where reasonably necessary to protect the Company\'s business, clients or data.',
+      'The Company may terminate this Agreement immediately for misconduct, fraud, unauthorized disclosure, unlawful activity, material breach or conduct reasonably threatening the Company\'s legitimate business interests.',
+      'Upon termination, future commission eligibility shall cease in accordance with Section 6.',
+      'The Company shall retain all client relationships and may assign another Advisor or Company representative to assume the departing Advisor\'s responsibilities.',
+      'Upon termination, the Advisor shall:',
+      '- a. Cease representing themselves as an active Company Advisor.',
+      '- b. Discontinue use of Company branding and marketing materials.',
+      '- c. Return Company property, documents and equipment.',
+      '- d. Return or securely delete Confidential Information, except records lawfully required to be retained.',
+      '- e. Cooperate reasonably with the transfer of active client relationship responsibilities.',
+      '- f. Provide the Company with relevant outstanding client communications, concerns and onboarding information.',
+      '- g. Cease accessing Company systems and accounts.',
+      'The Advisor may retain this Agreement, commission statements and records reasonably necessary to establish or enforce rights concerning compensation earned before termination, subject to applicable confidentiality obligations.',
+    ],
+  },
+  {
+    id: 's17', title: '17. Final Commission Reconciliation', body: [
+      'Following termination, the Company shall prepare a final commission statement reflecting eligible commissions earned before the effective date of termination, together with any applicable refunds, chargebacks or other authorized adjustments.',
+      'The final commission statement shall distinguish between commissions currently payable and commissions pending payment of outstanding client management invoices.',
+      'All properly earned commissions shall be paid in accordance with Section 6.5, within ten (10) calendar days following the Company\'s receipt of full payment of the corresponding client\'s monthly management invoice.',
+      'If a qualifying client has not paid their monthly management invoice at the time of the Advisor\'s departure, the associated earned commission shall remain pending and shall become payable within ten (10) calendar days following receipt of full payment.',
+      'The Company shall provide supplemental reconciliation statements as necessary when outstanding client invoices are subsequently paid.',
+      'The Advisor shall have no entitlement to future accommodation revenue, future management fees, continuing client commissions, renewal commissions or compensation arising solely from the Company\'s continued management of former assigned clients.',
+      'The Advisor acknowledges that acquiring a client does not create a permanent financial interest in that client\'s management relationship with the Company.',
+      'Nothing in this section authorizes the forfeiture of commissions already earned or otherwise payable under applicable law.',
+    ],
+  },
+  {
+    id: 's18', title: '18. Indemnification', body: [
+      'To the extent permitted by applicable law, each Party agrees to indemnify and hold the other Party harmless against third-party claims, damages, liabilities and reasonable expenses arising from the indemnifying Party\'s own:',
+      '- a. Negligence or intentional misconduct.',
+      '- b. Material breach of this Agreement.',
+      '- c. Unauthorized representations or commitments.',
+      '- d. Violation of applicable laws.',
+      'Neither Party shall be required to indemnify the other Party for losses attributable to the other Party\'s own negligence or misconduct.',
+    ],
+  },
+  {
+    id: 's19', title: '19. Remedies for Breach', body: [
+      'The Parties acknowledge that unauthorized disclosure of Confidential Information, improper solicitation or violation of enforceable restrictive covenants may cause harm for which monetary damages alone may be insufficient.',
+      'The Company may seek appropriate injunctive relief, actual damages and other remedies available under applicable law.',
+      'The Advisor may pursue payment of properly earned but unpaid commissions and other remedies available under applicable law.',
+      'In any legal action arising from this Agreement, the prevailing Party shall be entitled to recover reasonable attorney\'s fees and court costs to the extent permitted by law.',
+    ],
+  },
+  {
+    id: 's20', title: '20. Governing Law and Dispute Resolution', body: [
+      'This Agreement shall be governed by and interpreted in accordance with the laws of the State of Florida, subject to applicable federal law and mandatory legal protections.',
+      'The Parties agree to first attempt to resolve disputes through good-faith written communication.',
+      'If a dispute cannot be resolved informally, either Party may pursue available legal remedies.',
+      'Subject to applicable jurisdictional requirements, venue for legal proceedings shall be in the appropriate state or federal court serving Pinellas County, Florida.',
+      'Nothing in this section prevents either Party from seeking immediate injunctive relief where legally appropriate.',
+    ],
+  },
+  {
+    id: 's21', title: '21. Severability', body: [
+      'If any provision of this Agreement is determined to be invalid, unlawful or unenforceable, the remaining provisions shall remain effective to the extent permitted by law.',
+      'Any unenforceable restrictive covenant may be modified by a court to the extent authorized by applicable law.',
+      'No provision shall require either Party to engage in unlawful conduct or make a payment prohibited by applicable law.',
+    ],
+  },
+  {
+    id: 's22', title: '22. Assignment', body: [
+      'The Advisor may not assign, sell, transfer or otherwise convey their obligations or future commission eligibility under this Agreement to another person or entity.',
+      'Future commission eligibility is personal, non-transferable and non-inheritable.',
+      'The Company may assign this Agreement in connection with a lawful business restructuring, merger, acquisition or sale, subject to applicable law and the preservation of compensation already earned.',
+    ],
+  },
+  {
+    id: 's23', title: '23. Entire Agreement and Amendments', body: [
+      'This Agreement constitutes the entire agreement between the Parties concerning the Advisor\'s engagement and supersedes prior discussions, representations and agreements concerning the same subject matter.',
+      'Any amendment affecting the Advisor\'s commission rate, payment terms or other material contractual rights must be made in writing and signed by both Parties.',
+      'The Company may update reasonable operational procedures, marketing guidelines and administrative policies, provided such updates do not unilaterally alter the Advisor\'s contractual compensation rate, payment terms or extinguish compensation already earned.',
+    ],
+  },
+  {
+    id: 's24', title: '24. Survival', body: [
+      'The provisions concerning earned but unpaid commissions, payment conditions, final commission reconciliation, confidentiality, intellectual property, applicable restrictive covenants, dispute resolution and other obligations intended to survive termination shall remain effective following termination for their respective stated durations.',
+      'No provision of this Agreement shall be interpreted as granting continuing eligibility to earn commissions following termination.',
+    ],
+  },
+  {
+    id: 's25', title: '25. Acknowledgment', body: [
+      'By signing this Agreement, the Advisor acknowledges that:',
+      '- a. They have read and understand the terms of this Agreement.',
+      '- b. They have had an opportunity to ask questions and seek independent legal advice.',
+      '- c. Their engagement is exclusively limited to the Company\'s vacation rental and hospitality management services.',
+      '- d. Qualifying vacation rental reservations may include extended-stay accommodations and reservation duration alone does not determine commission eligibility.',
+      '- e. They are not authorized to perform traditional residential leasing, tenant placement, real estate brokerage or other regulated activities outside the authorized scope of engagement.',
+      '- f. They understand that compensation is commission-based and that earnings are not guaranteed.',
+      '- g. They understand that commissions are calculated monthly based exclusively on eligible completed reservations.',
+      '- h. They understand that commission payments are due within ten (10) calendar days following the Company\'s receipt of full payment of the corresponding client\'s monthly management invoice.',
+      '- i. They understand that recurring commissions are conditional upon continued participation in the Advisor Partner Program and fulfillment of assigned client relationship responsibilities.',
+      '- j. They understand that future commission eligibility ends upon termination of their engagement or termination of the applicable client relationship.',
+      '- k. They understand that future commission rights cannot be inherited, transferred or sold.',
+      '- l. They understand the confidentiality, non-competition, non-solicitation and non-circumvention obligations.',
+      '- m. They acknowledge that the Company may provide access to Confidential Information, proprietary resources and valuable client relationships.',
+      '- n. They voluntarily agree to the terms and conditions contained herein.',
+      'Electronic signatures and signatures executed in counterparts shall have the same effect as original signatures to the extent permitted by applicable law.',
+    ],
+  },
+];
+
+/** The material provisions the advisor initials one by one before signing. */
+export const INITIAL_ITEMS: InitialItem[] = [
+  { id: 'scope',          label: 'Exclusive Vacation Rental Management Scope' },
+  { id: 'authority',      label: 'Limitations of Authority' },
+  { id: 'commission',     label: 'Commission Structure and Eligibility' },
+  { id: 'payment',        label: 'Commission Payment Terms and Client Payment Conditions' },
+  { id: 'termination',    label: 'Termination of Future Commission Rights' },
+  { id: 'nontransfer',    label: 'Non-Transferable and Non-Inheritable Commission Rights' },
+  { id: 'ownership',      label: 'Client Ownership and Reassignment' },
+  { id: 'confidential',   label: 'Confidentiality and Non-Disclosure' },
+  { id: 'noncompete',     label: 'Non-Competition' },
+  { id: 'nonsolicit',     label: 'Non-Solicitation and Non-Circumvention' },
+  { id: 'contractor',     label: 'Independent Contractor Classification' },
+];
+
+export interface AgreementFill {
+  companyLegalName: string;
+  advisorName: string;
+  advisorAddress: string;
+  advisorEmail: string;
+  advisorPhone: string;
+  effectiveDate: string;
+  rate: number | string;
+}
+
+export function fillAgreementText(text: string, f: AgreementFill): string {
+  return text
+    .replace(/\{\{companyLegalName\}\}/g, f.companyLegalName || 'E&J Retreats')
+    .replace(/\{\{advisorName\}\}/g, f.advisorName || '________________')
+    .replace(/\{\{advisorAddress\}\}/g, f.advisorAddress || '________________')
+    .replace(/\{\{advisorEmail\}\}/g, f.advisorEmail || '________________')
+    .replace(/\{\{advisorPhone\}\}/g, f.advisorPhone || '________________')
+    .replace(/\{\{effectiveDate\}\}/g, f.effectiveDate || '____________')
+    .replace(/\{\{rate\}\}/g, String(f.rate ?? DEFAULT_COMMISSION_RATE));
+}
+
+// ── Program overview (Resources tab + invite email) ──────────────────────────
+
+export interface OverviewSection { title: string; intro?: string; bullets?: string[]; outro?: string }
+
+export const PROGRAM_TAGLINE = 'Your connections. Your schedule. Your opportunity to build recurring income.';
+
+export const PROGRAM_OVERVIEW: OverviewSection[] = [
+  {
+    title: 'About the Opportunity',
+    intro: 'E&J Retreats is expanding its vacation rental management portfolio and is seeking motivated, personable individuals to join our growing network of Property Advisors. Our Advisor Partner Program offers the opportunity to build recurring income by connecting property owners with our professional vacation rental management services and maintaining ongoing client relationships.',
+    outro: 'Whether you are looking for supplemental income, a flexible business opportunity or the ability to build a substantial portfolio of clients, our program allows you to grow at your own pace while benefiting from the resources and support of an established property management company.',
+  },
+  {
+    title: 'What Does a Property Advisor Do?',
+    intro: 'As a Property Advisor, you represent E&J Retreats and serve as the primary relationship point of contact between your assigned property owners and our management team.',
+    bullets: [
+      'Connecting with prospective vacation rental property owners.',
+      'Following up with company-provided leads.',
+      'Introducing property owners to E&J Retreats and our management services.',
+      'Building and maintaining professional client relationships.',
+      'Facilitating introductions and property onboarding.',
+      'Conducting occasional property walkthroughs when appropriate.',
+      'Identifying opportunities to expand your client portfolio.',
+      'Maintaining regular communication with your assigned property owners.',
+      'Responding to owner inquiries and directing operational matters to our management team.',
+      'Communicating owner feedback and concerns.',
+      'Supporting client satisfaction and long-term retention.',
+    ],
+    outro: 'You are the face of the client relationship, while our experienced management team handles the operations behind the scenes. The program focuses exclusively on vacation rental and hospitality management, not traditional residential leasing, tenant placement or real estate brokerage.',
+  },
+  {
+    title: 'What E&J Retreats Handles',
+    intro: 'Our centralized management team is responsible for:',
+    bullets: [
+      'Property listing creation and optimization.',
+      'Marketing and advertising.',
+      'Dynamic pricing and revenue management.',
+      'Reservation and calendar management.',
+      'Guest communication and support.',
+      'Cleaning and turnover coordination.',
+      'Maintenance and vendor coordination.',
+      'Guest complaints and emergency response.',
+      'Financial reporting and owner statements.',
+      'Client invoicing and payment collection.',
+      'Management agreements and administrative support.',
+      'Ongoing property performance monitoring.',
+    ],
+    outro: 'Advisors are not responsible for the day-to-day management or operations of vacation rental properties. You focus on relationships and growing your portfolio.',
+  },
+  {
+    title: 'Compensation & Recurring Income',
+    intro: 'Property Advisors earn {{rate}}% of the gross accommodation revenue generated by qualifying vacation rental properties they bring under management with E&J Retreats. Gross accommodation revenue is the accommodation total before taxes, booking platform fees and management fees. Cleaning fees, taxes, damage reimbursements and other non-accommodation charges are excluded.',
+    bullets: [
+      '{{rate}}% recurring commission for as long as you are active in the program and the client stays with E&J Retreats.',
+      'Calculated monthly on completed reservations only. Upcoming, pending and cancelled reservations do not count.',
+      'Paid within 10 calendar days of E&J Retreats receiving full payment of that client\'s monthly management invoice. Each client is processed independently.',
+      'Monthly commission statements show earnings, payments and commissions pending client payment.',
+      'If a client you introduced adds more properties, you earn the same {{rate}}% on those too.',
+      'No cap on the number of clients, properties or commissions.',
+    ],
+    outro: 'Recurring commissions are conditional on continued participation, fulfilling your client relationship responsibilities and an active management relationship between the client and E&J Retreats. All compensation is subject to the Independent Vacation Rental Property Advisor Agreement. Earnings are performance-based and not guaranteed.',
+  },
+  {
+    title: 'Work on Your Own Schedule',
+    bullets: [
+      'No fixed working hours.',
+      'No requirement to leave your current employment.',
+      'Work around your existing career and personal commitments.',
+      'Work remotely or within your local market.',
+      'Build your client portfolio at your own pace.',
+      'Earn recurring commissions without managing daily rental operations.',
+    ],
+  },
+  {
+    title: 'Resources & Support',
+    bullets: [
+      'Prospective property owner leads, as available.',
+      'Advisor training and onboarding.',
+      'Branded marketing materials.',
+      'Sales presentations and communication resources.',
+      'Property revenue analysis and market research support.',
+      'Lead and client tracking (this portal).',
+      'Access to our centralized management team.',
+      'Contract preparation and property onboarding assistance.',
+      'Ongoing professional guidance and operational support.',
+    ],
+    outro: 'Advisors are also encouraged to generate their own leads through personal connections, professional networking, local relationships and community involvement.',
+  },
+  {
+    title: 'Who Is a Good Fit?',
+    bullets: [
+      'Motivated, ambitious and self-directed.',
+      'Comfortable communicating and building relationships.',
+      'Professional, dependable and trustworthy.',
+      'Interested in real estate, hospitality or vacation rentals.',
+      'Looking to establish an additional source of recurring income.',
+      'Interested in building a long-term portfolio of clients.',
+      'Committed to providing professional and responsive client relationship support.',
+    ],
+    outro: 'Previous vacation rental management experience is not required. Training and ongoing support will be provided.',
+  },
+];
+
+/** Short talking points advisors can use with owners. */
+export const TALKING_POINTS: string[] = [
+  'E&J Retreats is owned and run by Ethan and Jess. Owners talk to real people, not a call center.',
+  'Full-service: listing creation, dynamic pricing, guest messaging, cleaning and turnover, maintenance, owner statements. The owner does nothing day to day.',
+  'Owners get a monthly statement and an owner portal with their bookings and revenue.',
+  'Our in-house cleaning team photographs every turnover, so owners see their home after each clean.',
+  'Damage is documented with photos the same day so it can be claimed through Airbnb AirCover or insurance.',
+  'Pricing is adjusted daily to the market, not set once and forgotten.',
+  'Ask for a free revenue projection: we will run the numbers for their address and send a report.',
+];
