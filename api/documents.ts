@@ -10,6 +10,7 @@ import { syncPropertyIcal, previewIcalFeed } from './_ical.js';
 import { dispatchJob, advanceDispatch, syncUplistingJobs, dispatchTick, maybeActivateCleaner, type RosterCleaner } from './_jobs.js';
 import { sendCleanerPortalEmail, sendJobCancelledEmail, sendClientReceiptEmail, sendReportReminderEmail, sendChargeReceiptEmail, chargeKindLabel, type ChargeKind, cleanerPortalUrl, emailId } from './_emails.js';
 import { sendSms } from './_sms.js';
+import { advisorsHandler } from './_advisorsHandler.js';
 
 let _resend: any = null;
 async function getResend() {
@@ -4387,6 +4388,8 @@ async function clientEnrollmentPdf(req: VercelRequest, res: VercelResponse) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // /api/advisors is rewritten here (vercel.json) so it does not count as its own function.
+  if (req.query.svc === 'advisors') return advisorsHandler(req, res);
   try {
   // Health check — no DB or email needed
   if (req.query.flow === 'health') return res.status(200).json({ ok: true, v: 5 });
