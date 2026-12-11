@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, CheckCircle2, Loader, AlertCircle, FileSignature, ArrowRight, ShieldCheck } from 'lucide-react';
 import SignaturePad, { type SignaturePadHandle } from './SignaturePad';
+import { useStandalonePageScroll } from '../hooks/useStandalonePageScroll';
 import {
   AGREEMENT_PREAMBLE, AGREEMENT_SECTIONS, INITIAL_ITEMS, PROGRAM_TAGLINE, fillAgreementText, type AgreementFill,
 } from '../../api/_advisorAgreement';
@@ -30,6 +31,7 @@ export default function AdvisorOnboardingPage({ token }: { token: string }) {
   const [done, setDone] = useState<{ portalUrl: string } | null>(null);
   const sigRef = useRef<SignaturePadHandle>(null);
   const agreementRef = useRef<HTMLDivElement>(null);
+  useStandalonePageScroll();
 
   useEffect(() => {
     fetch(`/api/advisors?flow=onboard&token=${encodeURIComponent(token)}`, { cache: 'no-store' })
