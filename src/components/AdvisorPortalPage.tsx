@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useStandalonePageScroll } from '../hooks/useStandalonePageScroll';
 import {
   LayoutDashboard, Columns3, Users, Wallet, BookOpen, Loader, AlertCircle, Plus, X, Phone, Mail, MessageSquare,
   CalendarDays, RefreshCw, ChevronRight, Rocket, FileText, Home, CheckCircle2, Clock, Gift, Building2, TrendingUp, Download,
@@ -68,6 +69,7 @@ export default function AdvisorPortalPage({ combined }: { combined: string }) {
   }, [combined]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { document.title = 'Advisor Portal · E&J Retreats'; }, []);
+  useStandalonePageScroll();
 
   const followUps = useMemo(() => {
     if (!data) return [];
