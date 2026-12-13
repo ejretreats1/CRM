@@ -11,6 +11,7 @@ import { dispatchJob, advanceDispatch, syncUplistingJobs, dispatchTick, maybeAct
 import { sendCleanerPortalEmail, sendJobCancelledEmail, sendClientReceiptEmail, sendReportReminderEmail, sendChargeReceiptEmail, chargeKindLabel, type ChargeKind, cleanerPortalUrl, emailId } from './_emails.js';
 import { sendSms } from './_sms.js';
 import { advisorsHandler } from './_advisorsHandler.js';
+import { isIsoDate, shiftDate, payHistoryCsv, payHistoryFilename, type PayRow } from './_cleanerPay.js';
 
 let _resend: any = null;
 async function getResend() {
@@ -2982,6 +2983,56 @@ async function cleanerDashboardGet(combined: string, res: VercelResponse) {
   });
 }
 
+/**
+ * Pay tab history: every payout to this cleaner that was PAID inside [from, to]
+ * (inclusive, by calendar day) plus everything still scheduled, regardless of
+ * date. The dashboard itself only carries the last 60 days of jobs, so this is
+ * what the date filter and the spreadsheet download read from.
+ * GET ?flow=cleaner-pay-history&cleanerId=<combined>&from=YYYY-MM-DD&to=YYYY-MM-DD[&format=csv]
+ */
+async function cleanerPayHistoryGet(req: VercelRequest, res: VercelResponse) {
+  const verified = await verifyDashboardCleaner(req.query.cleanerId);
+  if (!verified) return res.status(403).json({ error: 'This portal link is no longer valid. Please ask E&J Retreats for a new link.' });
+  const { cleanerId } = verified;
+  const today = new Date().toISOString().slice(0, 10);
+  let from = isIsoDate(req.query.from) ? req.query.from : shiftDate(today, -60);
+  let to = isIsoDate(req.query.to) ? req.query.to : today;
+  if (from > to) [from, to] = [to, from];
+  res.setHeader('Cache-Control', 'private, no-store');
+
+  const supabase = getSupabase();
+  const COLS = 'id, property_name, checkout_date, guest_name, status, cleaner_payout, portal_data, payout_sent_at, payout_status, payout_due_at, payout_method';
+  const [{ data: paidRows, error: e1 }, { data: openRows, error: e2 }] = await Promise.all([
+    supabase.from('cleaning_jobs').select(COLS)
+      .eq('assigned_cleaner_id', cleanerId).neq('status', 'cancelled').gt('cleaner_payout', 0)
+      .gte('payout_sent_at', `${from}T00:00:00.000Z`).lt('payout_sent_at', `${shiftDate(to, 1)}T00:00:00.000Z`)
+      .order('payout_sent_at', { ascending: false }).limit(2000),
+    supabase.from('cleaning_jobs').select(COLS)
+      .eq('assigned_cleaner_id', cleanerId).gt('cleaner_payout', 0).is('payout_sent_at', null)
+      .in('status', ['accepted', 'in_progress', 'completed'])
+      .order('payout_due_at', { ascending: true }).limit(500),
+  ]);
+  if (e1 || e2) return res.status(500).json({ error: (e1 ?? e2)!.message });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const toRow = (r: any): PayRow => ({
+    id: r.id, propertyName: r.property_name, checkoutDate: r.checkout_date, guestName: r.guest_name ?? null,
+    payout: Number(r.cleaner_payout) || 0, paidOut: !!r.payout_sent_at, paidAt: r.payout_sent_at ?? null,
+    payoutMethod: r.payout_method ?? null, payoutStatus: r.payout_status ?? null, payoutDueAt: r.payout_due_at ?? null,
+  });
+  const paid = (paidRows ?? []).map(toRow);
+  // Same "finished" rule as the Pay tab: a real report, or the office marked it complete.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const scheduled = (openRows ?? []).filter((r: any) => r.portal_data?.submittedAt || r.status === 'completed').map(toRow);
+
+  if (req.query.format === 'csv') {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${payHistoryFilename({ from, to, label: '' })}"`);
+    return res.status(200).send(payHistoryCsv([...paid, ...scheduled]));
+  }
+  return res.status(200).json({ from, to, paid, scheduled, paidTotal: paid.reduce((s, r) => s + r.payout, 0) });
+}
+
 /** Resolve + verify a cleaner from a dashboard `combined` value ("slug:cleanerId:token" / "cleanerId:token"). */
 async function verifyDashboardCleaner(combined: unknown): Promise<{ cleanerId: string } | null> {
   if (typeof combined !== 'string' || !combined) return null;
@@ -4396,7 +4447,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // GET — token status checks
   // Public, token-gated GET flows (client / cleaner pages). Everything else needs a signed-in admin.
-  const PUBLIC_GET = new Set(['onboarding', 'cleaning', 'cleaning-client', 'cleaning-enroll', 'cleaner-onboard', 'cleaner-connect', 'cleaner-dashboard']);
+  const PUBLIC_GET = new Set(['onboarding', 'cleaning', 'cleaning-client', 'cleaning-enroll', 'cleaner-onboard', 'cleaner-connect', 'cleaner-dashboard', 'cleaner-pay-history']);
   if (req.method === 'GET') {
     const f = String(req.query.flow ?? '');
     const publicGet = PUBLIC_GET.has(f)
@@ -4410,6 +4461,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.query.flow === 'cleaner-onboard' && token) return await cleanerOnboardGet(token, res);
     if (req.query.flow === 'cleaner-connect' && req.query.combined) return await cleanerConnectVerify(req.query.combined as string, res);
     if (req.query.flow === 'cleaner-dashboard' && req.query.cleanerId) return await cleanerDashboardGet(req.query.cleanerId as string, res);
+    if (req.query.flow === 'cleaner-pay-history') return await cleanerPayHistoryGet(req, res);
     if (req.query.flow === 'cleaner-agreement-pdf') return await cleanerAgreementPdf(req, res);
     if (req.query.flow === 'client-enrollment-pdf') return await clientEnrollmentPdf(req, res);
     if (req.query.flow === 'sms') {

@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { Calendar, CheckCircle, Clock, DollarSign, Home, KeyRound, MapPin, X, ChevronRight, Loader, RefreshCw, AlertTriangle, HelpCircle } from 'lucide-react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Calendar, CheckCircle, Clock, DollarSign, Download, Home, KeyRound, MapPin, X, ChevronRight, Loader, RefreshCw, AlertTriangle, HelpCircle } from 'lucide-react';
+import { PAY_PRESETS, resolvePayRange, inPayRange, payHistoryFilename, type PayPreset, type PayRow } from '../../api/_cleanerPay';
 
 interface DashJob {
   id: string;
@@ -371,6 +372,27 @@ export default function CleanerDashboard({ combined }: { combined: string }) {
   const [selectedJob, setSelectedJob] = useState<DashJob | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
+  // Pay tab date filter. The dashboard payload only carries ~60 days of jobs, so
+  // anything wider is fetched from the pay-history endpoint.
+  const [payPreset, setPayPreset] = useState<PayPreset>('60d');
+  const [payCustom, setPayCustom] = useState<{ from: string; to: string }>({ from: '', to: '' });
+  const payRange = useMemo(() => resolvePayRange(payPreset, payCustom, todayLocal()), [payPreset, payCustom]);
+  const payKey = `${payRange.from}|${payRange.to}`;
+  const [payHistory, setPayHistory] = useState<{ key: string; paid: PayRow[]; scheduled: PayRow[] } | null>(null);
+  const [payLoading, setPayLoading] = useState(false);
+  const [payError, setPayError] = useState('');
+  const payQuery = `flow=cleaner-pay-history&cleanerId=${encodeURIComponent(combined)}&from=${payRange.from}&to=${payRange.to}`;
+  useEffect(() => {
+    if (tab !== 'pay' || payHistory?.key === payKey) return;
+    const ctrl = new AbortController();
+    setPayLoading(true); setPayError('');
+    fetch(`/api/documents?${payQuery}`, { signal: ctrl.signal, cache: 'no-store', headers: { accept: 'application/json' } })
+      .then(async r => { const b = await r.json(); if (!r.ok || b.error) throw new Error(b.error ?? `Request failed (${r.status}).`); return b as { paid: PayRow[]; scheduled: PayRow[] }; })
+      .then(b => setPayHistory({ key: payKey, paid: b.paid ?? [], scheduled: b.scheduled ?? [] }))
+      .catch(e => { if (e?.name !== 'AbortError') setPayError(e instanceof Error ? e.message : 'Could not load payout history.'); })
+      .finally(() => { if (!ctrl.signal.aborted) setPayLoading(false); });
+    return () => ctrl.abort();
+  }, [tab, payKey, payQuery, payHistory?.key]);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true);
@@ -471,9 +493,14 @@ export default function CleanerDashboard({ combined }: { combined: string }) {
   // Pay tab: what's coming and what's been paid (last 60 days of jobs come from the API)
   const finished = (j: DashJob) => j.payout > 0 && (j.reportSubmitted || j.status === 'completed');
   const upcomingPay = myJobs.filter(j => finished(j) && !j.paidOut).sort((a, b) => (a.payoutDueAt ?? '').localeCompare(b.payoutDueAt ?? ''));
-  const paidJobs = myJobs.filter(j => finished(j) && j.paidOut).sort((a, b) => (b.paidAt ?? '').localeCompare(a.paidAt ?? ''));
+  // Paid list honours the date filter: the fetched history when it matches the
+  // current range, otherwise the cached dashboard jobs narrowed to the range.
+  const paidJobs: PayRow[] = payHistory?.key === payKey
+    ? payHistory.paid
+    : myJobs.filter(j => finished(j) && j.paidOut && inPayRange(j.paidAt, payRange)).sort((a, b) => (b.paidAt ?? '').localeCompare(a.paidAt ?? '')).map(j => ({ ...j, paidOut: true }));
   const upcomingTotal = upcomingPay.reduce((s, j) => s + j.payout, 0);
   const paidTotal = paidJobs.reduce((s, j) => s + j.payout, 0);
+  const payCsvUrl = `/api/documents?${payQuery}&format=csv`;
   const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const stale = savedAt ? Date.now() - savedAt > 10 * 60_000 : false;
 
@@ -602,10 +629,35 @@ export default function CleanerDashboard({ combined }: { combined: string }) {
               <p className="text-[11px] text-[#3a5070]">{upcomingPay.length} payout{upcomingPay.length === 1 ? '' : 's'} scheduled</p>
             </div>
             <div className="bg-[#0f1923] border border-[#1e2d45] rounded-2xl px-4 py-3">
-              <p className="text-[10px] font-semibold text-[#3a5070] uppercase tracking-wide">Paid (last 60 days)</p>
-              <p className="text-2xl font-bold text-white mt-0.5">${paidTotal}</p>
-              <p className="text-[11px] text-[#3a5070]">{paidJobs.length} payout{paidJobs.length === 1 ? '' : 's'}</p>
+              <p className="text-[10px] font-semibold text-[#3a5070] uppercase tracking-wide truncate">Paid · {payRange.label}</p>
+              <p className="text-2xl font-bold text-white mt-0.5">${Math.round(paidTotal)}</p>
+              <p className="text-[11px] text-[#3a5070]">{payLoading ? 'Updating…' : `${paidJobs.length} payout${paidJobs.length === 1 ? '' : 's'}`}</p>
             </div>
+          </div>
+
+          {/* Date filter + spreadsheet download */}
+          <div className="bg-[#0f1923] border border-[#1e2d45] rounded-2xl px-3 py-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <label className="text-[11px] font-semibold text-[#3a5070] uppercase tracking-wide flex-shrink-0" htmlFor="pay-range">Show</label>
+              <select id="pay-range" value={payPreset} onChange={e => setPayPreset(e.target.value as PayPreset)}
+                className="flex-1 min-w-0 bg-[#1e2d45] border border-[#2a4060] text-white text-sm rounded-lg px-2.5 py-2">
+                {PAY_PRESETS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+              <a href={payCsvUrl} download={payHistoryFilename(payRange)}
+                className="flex-shrink-0 inline-flex items-center gap-1.5 bg-[#4a90d9] hover:bg-[#5aa0e9] text-white text-sm font-semibold px-3 py-2 rounded-lg">
+                <Download size={15} /> Spreadsheet
+              </a>
+            </div>
+            {payPreset === 'custom' && (
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block"><span className="block text-[10px] text-[#3a5070] uppercase tracking-wide mb-1">From</span>
+                  <input type="date" value={payCustom.from} max={payCustom.to || undefined} onChange={e => setPayCustom(c => ({ ...c, from: e.target.value }))} className="w-full bg-[#1e2d45] border border-[#2a4060] text-white text-sm rounded-lg px-2.5 py-2" /></label>
+                <label className="block"><span className="block text-[10px] text-[#3a5070] uppercase tracking-wide mb-1">To</span>
+                  <input type="date" value={payCustom.to} min={payCustom.from || undefined} onChange={e => setPayCustom(c => ({ ...c, to: e.target.value }))} className="w-full bg-[#1e2d45] border border-[#2a4060] text-white text-sm rounded-lg px-2.5 py-2" /></label>
+              </div>
+            )}
+            <p className="text-[11px] text-[#3a5070]">Paid payouts are filtered by the day they were sent. The spreadsheet (CSV, opens in Excel, Numbers or Google Sheets) includes everything shown here plus any scheduled payouts.</p>
+            {payError && <p className="text-[11px] text-[#f0b860]">Couldn't load older history ({payError}). Showing what's saved on this device.</p>}
           </div>
           <p className="text-[11px] text-[#3a5070] px-1">Payouts are sent 2 days after you submit a report. Stripe deposits them in your bank 1–2 business days after that. You'll get an email and a text when each one goes out.</p>
 
@@ -631,7 +683,7 @@ export default function CleanerDashboard({ combined }: { combined: string }) {
             </Section>
           )}
           {paidJobs.length > 0 && (
-            <Section title="Paid">
+            <Section title={`Paid · ${payRange.label}`}>
               {paidJobs.map(job => (
                 <div key={job.id} className="w-full bg-[#0f1923] border border-[#1e2d45] rounded-2xl px-4 py-3.5 flex items-center gap-3">
                   <div className="flex-1 min-w-0">
@@ -648,8 +700,8 @@ export default function CleanerDashboard({ combined }: { combined: string }) {
           )}
           {upcomingPay.length === 0 && paidJobs.length === 0 && (
             <div className="text-center py-12">
-              <DollarSign size={32} className="text-[#1e2d45] mx-auto mb-2" />
-              <p className="text-[#3a5070] text-sm">No payouts yet. Submit a report after each clean and your payout shows up here.</p>
+              {payLoading ? <Loader size={28} className="text-[#3a5070] mx-auto mb-2 animate-spin" /> : <DollarSign size={32} className="text-[#1e2d45] mx-auto mb-2" />}
+              <p className="text-[#3a5070] text-sm">{payLoading ? 'Loading payouts…' : payPreset === 'all' ? 'No payouts yet. Submit a report after each clean and your payout shows up here.' : `No payouts in the ${payRange.label}. Try a wider range.`}</p>
             </div>
           )}
         </div>
